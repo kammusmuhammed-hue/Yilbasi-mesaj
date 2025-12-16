@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>🎄 Yılbaşı Mesajları</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+  margin:0;
+  font-family:Arial, sans-serif;
+  background:linear-gradient(#00111f,#003);
+  color:white;
+  overflow:hidden;
+}
+.container{
+  max-width:420px;
+  margin:80px auto;
+  background:rgba(0,0,0,0.65);
+  padding:20px;
+  border-radius:14px;
+  position:relative;
+  z-index:2;
+}
+input,textarea,button{
+  width:100%;
+  margin-top:10px;
+  padding:10px;
+  border-radius:8px;
+  border:none;
+  font-size:15px;
+}
+button{
+  background:#00c6ff;
+  color:#000;
+  font-weight:bold;
+  cursor:pointer;
+}
+.hidden{display:none}
+.footer{
+  margin-top:15px;
+  font-size:13px;
+  text-align:center;
+  opacity:.8;
+}
+.footer a{
+  color:#00c6ff;
+  text-decoration:none;
+}
+.message{
+  background:rgba(255,255,255,0.1);
+  margin-top:10px;
+  padding:10px;
+  border-radius:8px;
+}
+canvas{
+  position:fixed;
+  top:0;left:0;
+  width:100%;height:100%;
+  pointer-events:none;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="snow"></canvas>
+
+<!-- USER PANEL -->
+<div class="container" id="userPanel">
+  <h2>🎁 Yılbaşı Mesajı Bırak</h2>
+  <input id="name" placeholder="İsmin">
+  <textarea id="message" placeholder="Mesajın"></textarea>
+  <button onclick="sendMessage()">Gönder</button>
+
+  <div class="footer">
+    Tüm Hakları Gizlidir.<br>
+    <a href="https://instagram.com/mhtkmms" target="_blank">Hakkımda</a>
+  </div>
+</div>
+
+<!-- ADMIN LOGIN -->
+<div class="container hidden" id="adminLogin">
+  <h2>🔐 Admin Girişi</h2>
+  <input type="password" id="adminPass" placeholder="Admin Şifre">
+  <button onclick="loginAdmin()">Giriş Yap</button>
+</div>
+
+<!-- ADMIN PANEL -->
+<div class="container hidden" id="adminPanel">
+  <h2>🎄 Admin Paneli</h2>
+  <div id="messages"></div>
+</div>
+
+<!-- FIREBASE -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getFirestore, collection, addDoc, getDocs, serverTimestamp } 
+from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+/* 🔥 SENİN FIREBASE BİLGİLERİN */
+const firebaseConfig = {
+  apiKey: "AIzaSyD_pa-GRWgkugr2Ifc4u0jfjwJvelX47OQ",
+  authDomain: "dgdhhdhfh.firebaseapp.com",
+  projectId: "dgdhhdhfh",
+  storageBucket: "dgdhhdhfh.firebasestorage.app",
+  messagingSenderId: "231138987644",
+  appId: "1:231138987644:web:d5b2422d1ddbe33bfec3f9"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+/* MESAJ GÖNDER */
+window.sendMessage = async () => {
+  const nameInput = document.getElementById("name");
+  const messageInput = document.getElementById("message");
+
+  if (!nameInput.value || !messageInput.value) {
+    alert("Boş bırakma");
+    return;
+  }
+
+  await addDoc(collection(db, "messages"), {
+    name: nameInput.value,
+    message: messageInput.value,
+    time: serverTimestamp()
+  });
+
+  alert("Mesaj gönderildi 🎉");
+  nameInput.value = "";
+  messageInput.value = "";
+};
+
+/* ADMIN LOGIN */
+window.loginAdmin = async () => {
+  const pass = document.getElementById("adminPass").value;
+  if (pass !== "mhtkmms") {
+    alert("Şifre yanlış");
+    return;
+  }
+
+  document.getElementById("adminLogin").classList.add("hidden");
+  document.getElementById("adminPanel").classList.remove("hidden");
+
+  const snap = await getDocs(collection(db, "messages"));
+  const box = document.getElementById("messages");
+  box.innerHTML = "";
+
+  snap.forEach(doc => {
+    const d = doc.data();
+    box.innerHTML += `
+      <div class="message">
+        <b>${d.name}</b><br>${d.message}
+      </div>`;
+  });
+};
+
+/* #admin kontrol */
+if (location.hash === "#admin") {
+  document.getElementById("userPanel").classList.add("hidden");
+  document.getElementById("adminLogin").classList.remove("hidden");
+}
+</script>
+
+<!-- KAR EFEKTİ -->
+<script>
+const c=document.getElementById("snow"),ctx=c.getContext("2d");
+function resize(){c.width=innerWidth;c.height=innerHeight}
+resize();addEventListener("resize",resize);
+let flakes=Array.from({length:120},()=>({
+  x:Math.random()*c.width,
+  y:Math.random()*c.height,
+  r:Math.random()*3+1,
+  s:Math.random()+0.5
+}));
+(function draw(){
+  ctx.clearRect(0,0,c.width,c.height);
+  ctx.fillStyle="white";
+  flakes.forEach(f=>{
+    ctx.beginPath();
+    ctx.arc(f.x,f.y,f.r,0,Math.PI*2);
+    ctx.fill();
+    f.y+=f.s;
+    if(f.y>c.height){f.y=0;f.x=Math.random()*c.width}
+  });
+  requestAnimationFrame(draw);
+})();
+</script>
+
+</body>
+</html>
